@@ -1,36 +1,74 @@
-# Importing pygame for visuals generation
-import pygame
+"""
+a_maze_ing.py - Main entry point for the 42 maze generator project.
 
-# Initializing a maze demo
-pygame.init()
-CELL_SIZE = 20
-maze = [
-    [0, 1, 0, 0, 0],
-    [0, 1, 0, 1, 1],
-    [0, 0, 0, 1, 0],
-    [0, 1, 0, 0, 0],
-]
+Usage::
 
-# Setting maze;s dimensions
-width = len(maze[0]) * CELL_SIZE
-height = len(maze) * CELL_SIZE
-win = pygame.display.set_mode((width, height))
-pygame.display.set_caption("Maze")
+    python3 a_maze_ing.py config.txt
+"""
 
-# Drawing maze
-for y, row in enumerate(maze):
-    for x, cell in enumerate(row):
-        color = (255, 255, 255) if cell == 0 else (0, 0, 0)
-        pygame.draw.rect(win, color, (x*CELL_SIZE, y*CELL_SIZE, CELL_SIZE, CELL_SIZE))
+import sys
 
-pygame.display.flip()
+from config_parser import parse_config
+from writer import write_maze
+from display import interactive_loop, render
+from generator import MazeGenerator
 
-# Wait until user closes window
-running = True
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
 
-# Quitting pygame to clean up resources
-pygame.quit()
+def main() -> int:
+    """Run the maze generator.
+
+    Returns:
+        Exit code (0 = success, 1 = error).
+    """
+    if len(sys.argv) != 2:
+        print("Usage: python3 a_maze_ing.py config.txt", file=sys.stderr)
+        return 1
+
+    config_path: str = sys.argv[1]
+
+    try:
+        cfg = parse_config(config_path)
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    except ValueError as exc:
+        print(f"Configuration error: {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        gen = MazeGenerator(
+            width=cfg["WIDTH"],
+            height=cfg["HEIGHT"],
+            entry=cfg["ENTRY"],
+            exit_=cfg["EXIT"],
+            perfect=cfg["PERFECT"],
+            seed=cfg["SEED"],
+        )
+        gen.generate()
+    except ValueError as exc:
+        print(f"Maze generation error: {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        write_maze(gen, cfg["OUTPUT_FILE"])
+        print(f"Maze written to: {cfg['OUTPUT_FILE']}")
+    except OSError as exc:
+        print(f"Error writing output file: {exc}", file=sys.stderr)
+        return 1
+
+    print(
+        f"Maze: {cfg['WIDTH']}x{cfg['HEIGHT']}  "
+        f"Perfect: {cfg['PERFECT']}  "
+        f"Seed: {cfg['SEED']}"
+    )
+    print(f"Entry: {cfg['ENTRY']}  Exit: {cfg['EXIT']}")
+    print(f"Solution length: {len(gen.solution)} steps\n")
+
+    render(gen)
+    interactive_loop(gen)
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,7 +1,25 @@
-# Mandatory keys
-WIDTH = 20
-HEIGHT = 15
-ENTRY = 0, 0
-EXIT = 19, 14
-OUTPUT_FILE = maze.txt
-PERFECT = True
+# a_maze_ing configuration file
+# Lines starting with '#' are comments.
+# All KEY=VALUE pairs are case-insensitive for the key.
+
+# Maze dimensions (number of cells)
+WIDTH=20
+HEIGHT=15
+
+# Entry and exit cell coordinates (x,y) — zero-indexed from top-left
+ENTRY=0,0
+EXIT=19,14
+
+# Output file path (hex wall format)
+OUTPUT_FILE=maze.txt
+
+# Generate a perfect maze (single path between entry and exit)?
+# Set to False to allow loops.
+PERFECT=True
+
+# Optional: set a fixed seed for reproducible results.
+# Remove or comment out for random generation.
+SEED=42
+
+# Optional: generation algorithm (currently only 'dfs' supported)
+ALGORITHM=dfs
