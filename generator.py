@@ -53,12 +53,21 @@ DIR_LETTER: dict[int, str] = {
 }
 
 # "42" pattern: relative (dx, dy) in a 7-wide x 5-tall bounding box.
+#
+# Visualised (X = fully-walled cell):
+#   X.X.XXX
+#   X.X...X
+#   XXX.XXX
+#   X...X..
+#   X...XXX
+#
 _PATTERN_42_REL: frozenset[tuple[int, int]] = frozenset({
-    # "4" digit (cols 0-2, rows 0-4)
-    (0, 0), (0, 1), (0, 2), (0, 3), (0, 4),
+    # "4": left col top-half only (rows 0-2), crossbar at row 2,
+    #      right col full height
+    (0, 0), (0, 1), (0, 2),
     (1, 2),
     (2, 0), (2, 1), (2, 2), (2, 3), (2, 4),
-    # "2" digit (cols 4-6, rows 0-4)
+    # "2": top bar, drop on right, mid bar, drop on left, bottom bar
     (4, 0), (5, 0), (6, 0),
     (6, 1),
     (4, 2), (5, 2), (6, 2),
