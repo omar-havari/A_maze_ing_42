@@ -34,10 +34,11 @@ def parse_config(filepath: str) -> dict[str, Any]:
                 continue
             if "=" not in line:
                 raise ValueError(
-                    f"Line {lineno}: invalid syntax '{line}'. Expected KEY=VALUE."
+                    f"Line {lineno}: invalid syntax '{line}'."
+                    " Expected KEY=VALUE."
                 )
             key, _, value = line.partition("=")
-            key   = key.strip().upper()
+            key = key.strip().upper()
             value = value.strip()
             if not key:
                 raise ValueError(f"Line {lineno}: empty key.")
@@ -45,7 +46,9 @@ def parse_config(filepath: str) -> dict[str, Any]:
 
     missing = REQUIRED_KEYS - raw.keys()
     if missing:
-        raise ValueError(f"Missing required keys: {', '.join(sorted(missing))}")
+        raise ValueError(
+            f"Missing required keys: {', '.join(sorted(missing))}"
+        )
 
     return _validate(raw)
 
@@ -69,7 +72,9 @@ def _parse_coord(raw_value: str, key: str) -> tuple[int, int]:
     try:
         return int(parts[0].strip()), int(parts[1].strip())
     except ValueError:
-        raise ValueError(f"'{key}' coordinates must be integers, got '{raw_value}'.")
+        raise ValueError(
+            f"'{key}' coordinates must be integers, got '{raw_value}'."
+        )
 
 
 def _validate(raw: dict[str, str]) -> dict[str, Any]:
@@ -87,7 +92,7 @@ def _validate(raw: dict[str, str]) -> dict[str, Any]:
     cfg: dict[str, Any] = {}
 
     try:
-        cfg["WIDTH"]  = int(raw["WIDTH"])
+        cfg["WIDTH"] = int(raw["WIDTH"])
         cfg["HEIGHT"] = int(raw["HEIGHT"])
     except ValueError:
         raise ValueError("WIDTH and HEIGHT must be integers.")
@@ -98,7 +103,7 @@ def _validate(raw: dict[str, str]) -> dict[str, Any]:
         raise ValueError(f"HEIGHT must be >= 3, got {cfg['HEIGHT']}.")
 
     cfg["ENTRY"] = _parse_coord(raw["ENTRY"], "ENTRY")
-    cfg["EXIT"]  = _parse_coord(raw["EXIT"],  "EXIT")
+    cfg["EXIT"] = _parse_coord(raw["EXIT"], "EXIT")
 
     ex, ey = cfg["ENTRY"]
     xx, xy = cfg["EXIT"]

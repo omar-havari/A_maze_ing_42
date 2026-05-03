@@ -40,15 +40,18 @@ def render(
         show_solution:   Highlight the shortest path when True.
         colour_idx:      Index into COLOUR_PRESETS for wall colour.
         solution_colour: Separate colour index for the solution path.
-        highlight_42:    If True, mark '42' pattern cells with a distinct colour.
+        highlight_42:    If True, mark '42' pattern cells with a distinct
+                         colour.
     """
     wall_on, wall_off = COLOUR_PRESETS[colour_idx % len(COLOUR_PRESETS)]
 
-    sol_idx = (colour_idx + 1) % len(COLOUR_PRESETS) if solution_colour is None \
-        else solution_colour % len(COLOUR_PRESETS)
+    if solution_colour is None:
+        sol_idx = (colour_idx + 1) % len(COLOUR_PRESETS)
+    else:
+        sol_idx = solution_colour % len(COLOUR_PRESETS)
     sol_on, sol_off = COLOUR_PRESETS[sol_idx]
 
-    forty_two_on  = _ansi("\033[43m\033[30m")
+    forty_two_on = _ansi("\033[43m\033[30m")
     forty_two_off = _ansi(RESET)
 
     solution_cells: set[tuple[int, int]] = set()
@@ -88,28 +91,34 @@ def render(
 
     top = wall_char("\u250c")
     for x in range(w):
-        top += wall_char("\u2500\u2500\u2500") if gen.grid[0][x] & WALL_BIT[NORTH] else "   "
+        has_north = gen.grid[0][x] & WALL_BIT[NORTH]
+        top += wall_char("\u2500\u2500\u2500") if has_north else "   "
         top += wall_char("\u252c") if x < w - 1 else wall_char("\u2510")
     lines.append(top)
 
     for y in range(h):
         row = ""
         for x in range(w):
-            row += wall_char("\u2502") if gen.grid[y][x] & WALL_BIT[WEST] else " "
+            has_west = gen.grid[y][x] & WALL_BIT[WEST]
+            row += wall_char("\u2502") if has_west else " "
             row += f" {cell_char(x, y)} "
-        row += wall_char("\u2502") if gen.grid[y][w - 1] & WALL_BIT[EAST] else " "
+        has_east = gen.grid[y][w - 1] & WALL_BIT[EAST]
+        row += wall_char("\u2502") if has_east else " "
         lines.append(row)
 
         if y < h - 1:
             sep = wall_char("\u251c")
             for x in range(w):
-                sep += wall_char("\u2500\u2500\u2500") if gen.grid[y][x] & WALL_BIT[SOUTH] else "   "
-                sep += wall_char("\u253c") if x < w - 1 else wall_char("\u2524")
+                has_south = gen.grid[y][x] & WALL_BIT[SOUTH]
+                sep += wall_char("\u2500\u2500\u2500") if has_south else "   "
+                junction = "\u253c" if x < w - 1 else "\u2524"
+                sep += wall_char(junction)
             lines.append(sep)
 
     bot = wall_char("\u2514")
     for x in range(w):
-        bot += wall_char("\u2500\u2500\u2500") if gen.grid[h - 1][x] & WALL_BIT[SOUTH] else "   "
+        has_south = gen.grid[h - 1][x] & WALL_BIT[SOUTH]
+        bot += wall_char("\u2500\u2500\u2500") if has_south else "   "
         bot += wall_char("\u2534") if x < w - 1 else wall_char("\u2518")
     lines.append(bot)
 

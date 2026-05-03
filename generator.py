@@ -75,9 +75,9 @@ _PATTERN_42_REL: frozenset[tuple[int, int]] = frozenset({
     (4, 4), (5, 4), (6, 4),
 })
 
-_PATTERN_WIDTH:  int = 7
+_PATTERN_WIDTH: int = 7
 _PATTERN_HEIGHT: int = 5
-_MIN_WIDTH:  int = _PATTERN_WIDTH  + 4
+_MIN_WIDTH: int = _PATTERN_WIDTH + 4
 _MIN_HEIGHT: int = _PATTERN_HEIGHT + 4
 
 
@@ -165,7 +165,7 @@ class MazeGenerator:
         """Open the wall between (x, y) and its neighbour in direction."""
         nx: int = x + DELTA[direction][0]
         ny: int = y + DELTA[direction][1]
-        self.grid[y][x]   &= ~WALL_BIT[direction]
+        self.grid[y][x] &= ~WALL_BIT[direction]
         self.grid[ny][nx] &= ~WALL_BIT[OPPOSITE[direction]]
 
     def _reserve_42(self) -> None:
@@ -183,7 +183,7 @@ class MazeGenerator:
             self.pattern_cells = set()
             return
 
-        ox: int = self.width  - _PATTERN_WIDTH  - 2
+        ox: int = self.width - _PATTERN_WIDTH - 2
         oy: int = self.height - _PATTERN_HEIGHT - 2
         self.pattern_cells = set()
         for dx, dy in _PATTERN_42_REL:
@@ -223,11 +223,11 @@ class MazeGenerator:
     def _enforce_borders(self) -> None:
         """Close all outer border walls; open entry and exit gaps."""
         for x in range(self.width):
-            self.grid[0][x]               |= WALL_BIT[NORTH]
+            self.grid[0][x] |= WALL_BIT[NORTH]
             self.grid[self.height - 1][x] |= WALL_BIT[SOUTH]
         for y in range(self.height):
-            self.grid[y][0]               |= WALL_BIT[WEST]
-            self.grid[y][self.width - 1]  |= WALL_BIT[EAST]
+            self.grid[y][0] |= WALL_BIT[WEST]
+            self.grid[y][self.width - 1] |= WALL_BIT[EAST]
 
         for coord in (self.entry, self.exit):
             cx, cy = coord
@@ -256,18 +256,23 @@ class MazeGenerator:
                 d = SOUTH
             nx2: int = x + DELTA[d][0]
             ny2: int = y + DELTA[d][1]
-            if (x, y) in self.pattern_cells or (nx2, ny2) in self.pattern_cells:
+            in_pattern = (
+                (x, y) in self.pattern_cells
+                or (nx2, ny2) in self.pattern_cells
+            )
+            if in_pattern:
                 continue
             if self.grid[y][x] & WALL_BIT[d]:
                 self._carve_wall(x, y, d)
                 removals -= 1
 
     def _fix_open_areas(self) -> None:
-        """Close a wall in any 3x3 fully-open block to prevent wide corridors."""
+        """Close a wall in any 3x3 fully-open block to prevent wide corridors.
+        """
         for y in range(self.height - 2):
             for x in range(self.width - 2):
                 if self._is_open_3x3(x, y):
-                    self.grid[y][x]     |= WALL_BIT[EAST]
+                    self.grid[y][x] |= WALL_BIT[EAST]
                     self.grid[y][x + 1] |= WALL_BIT[WEST]
 
     def _is_open_3x3(self, ox: int, oy: int) -> bool:

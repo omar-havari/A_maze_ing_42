@@ -10,7 +10,7 @@ import sys
 
 from config_parser import parse_config
 from writer import write_maze
-from display import interactive_loop, render
+from display import interactive_loop
 from generator import MazeGenerator
 
 
@@ -64,7 +64,6 @@ def main() -> int:
     print(f"Entry: {cfg['ENTRY']}  Exit: {cfg['EXIT']}")
     print(f"Solution length: {len(gen.solution)} steps\n")
 
-    render(gen)
     interactive_loop(gen)
 
     return 0
