@@ -8,6 +8,9 @@ Usage::
 
 import sys
 
+if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+    sys.stdout.reconfigure(encoding="utf-8")
+
 from config_parser import parse_config
 from writer import write_maze
 from display import interactive_loop

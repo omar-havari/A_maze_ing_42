@@ -237,7 +237,7 @@ class MazeGenerator:
                 self.grid[cy][cx] &= ~WALL_BIT[SOUTH]
             elif cx == 0:
                 self.grid[cy][cx] &= ~WALL_BIT[WEST]
-            else:
+            elif cx == self.width - 1:
                 self.grid[cy][cx] &= ~WALL_BIT[EAST]
 
     def _add_loops(self) -> None:

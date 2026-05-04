@@ -7,7 +7,7 @@ WIDTH=20
 HEIGHT=15
 
 # Entry and exit cell coordinates (x,y) — zero-indexed from top-left
-ENTRY=0,0
+ENTRY=5,7
 EXIT=19,14
 
 # Output file path (hex wall format)
